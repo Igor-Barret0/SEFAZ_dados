@@ -36,7 +36,7 @@
     /* ── HEADER ─────────────────────────────────────────── */
     .site-header{background:linear-gradient(135deg,var(--c-navy) 0%,#102DA0 55%,#1B4FC4 100%);color:#fff;position:relative;overflow:visible}
     .site-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 110% 50%,rgba(245,166,35,.18) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at -10% 30%,rgba(255,255,255,.06) 0%,transparent 60%);pointer-events:none}
-    .header-inner{max-width:1340px;margin:0 auto;padding:28px 40px 24px;display:flex;align-items:center;gap:28px;position:relative;z-index:1}
+    .header-inner{max-width:1340px;margin:0 auto;padding:28px 40px 24px;display:flex;align-items:center;gap:28px;position:relative;z-index:1000}
     .logo-wrap{flex-shrink:0;display:flex;align-items:center}
     .logo-shield{height:56px;max-width:160px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
     .logo-text-block{line-height:1.2}
@@ -58,8 +58,8 @@
     .section-title:first-of-type{margin-top:0}
 
     /* ── KPI CARDS ───────────────────────────────────────── */
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-    .kpi-card{background:var(--c-surface);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-sm);border:1.5px solid var(--c-border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;align-items:start}
+    .kpi-card{background:var(--c-surface);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-sm);border:1.5px solid var(--c-border);position:relative;overflow:visible;transition:transform .2s,box-shadow .2s;min-height:190px}
     .kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
     .kpi-card.expandable{cursor:pointer}
     .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
@@ -91,14 +91,15 @@
     .kpi-expand-btn:hover{background:var(--c-blue);border-color:var(--c-blue);color:#fff}
     .kpi-expand-btn.open{background:var(--c-navy);border-color:var(--c-navy);color:#fff;transform:rotate(180deg)}
     /* [10] expand drawer */
-    .kpi-drawer{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1),padding .35s}
-    .kpi-drawer.open{max-height:300px;padding-top:12px}
-    .kpi-drawer-inner{border-top:1.5px solid var(--c-border);padding-top:12px}
-    .kd-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-    .kd-name{font-size:11px;width:160px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text);font-weight:500}
-    .kd-bar-wrap{flex:1;height:6px;background:var(--c-bg);border-radius:10px;overflow:hidden}
+    .kpi-drawer{position:absolute;left:-1.5px;right:-1.5px;top:calc(100% - 1px);background:var(--c-surface);border:1.5px solid var(--c-border);border-top:none;border-radius:0 0 var(--radius) var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1)}
+    .kpi-drawer.open{max-height:320px}
+    .kpi-drawer-inner{padding:14px 18px 10px}
+    .kpi-card.kpi-open{border-bottom-left-radius:0;border-bottom-right-radius:0;z-index:51}
+    .kd-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;min-width:0}
+    .kd-name{font-size:11px;flex:0 0 95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text);font-weight:500}
+    .kd-bar-wrap{flex:1;min-width:20px;height:6px;background:var(--c-bg);border-radius:10px;overflow:hidden}
     .kd-bar-fill{height:100%;border-radius:10px;transition:width .5s .1s}
-    .kd-val{font-size:11px;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+    .kd-val{font-size:11px;font-weight:700;flex:0 0 30px;text-align:right}
 
     /* ── CHARTS ─────────────────────────────────────────── */
     .charts-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:24px}
@@ -129,12 +130,33 @@
 
     /* [01] Treemap */
     #treemapCanvas{width:100%;display:block;border-radius:8px;cursor:crosshair}
+    .tm-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .tm-legend-item{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--c-text);cursor:pointer;padding:5px 12px;border-radius:20px;border:1.5px solid var(--c-border);background:var(--c-surface);transition:all .2s;user-select:none}
+    .tm-legend-item:hover{border-color:var(--c-blue)}
+    .tm-legend-item.tm-dim{opacity:.4}
+    .tm-legend-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+    .tm-legend-pct{font-size:10px;font-weight:700;color:var(--c-muted);margin-left:2px}
     .treemap-tip{position:fixed;pointer-events:none;z-index:9990;background:rgba(12,38,106,.93);color:#fff;padding:10px 14px;border-radius:10px;font-size:12.5px;box-shadow:var(--shadow-lg);backdrop-filter:blur(6px);transition:opacity .12s;opacity:0;min-width:180px}
     .treemap-tip.show{opacity:1}
     .treemap-tip-title{font-weight:800;margin-bottom:3px}
     .treemap-tip-sub{font-size:11px;opacity:.75;margin-bottom:5px}
     .treemap-tip-val{font-size:18px;font-weight:900;color:var(--c-gold-light)}
 
+    /* [02] Stacked bars toolbar */
+    .stacked-toolbar{background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+    .stacked-toolbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .stacked-toolbar-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--c-muted);flex-shrink:0;min-width:50px}
+    .smode-group{display:flex;gap:4px}
+    .smode-btn{padding:5px 14px;border:1.5px solid var(--c-border);border-radius:20px;background:var(--c-surface);font-size:12px;font-weight:600;color:var(--c-muted);cursor:pointer;transition:all .2s}
+    .smode-btn:hover{border-color:var(--c-blue);color:var(--c-blue)}
+    .smode-btn.active{background:var(--c-blue);color:#fff;border-color:transparent}
+    .stacked-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .stacked-chip{display:flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;border:1.5px solid var(--c-border);background:var(--c-surface);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s;user-select:none}
+    .stacked-chip:hover{border-color:var(--c-blue)}
+    .stacked-chip.active{color:#fff;border-color:transparent}
+    .stacked-chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .stacked-reset-btn{padding:4px 12px;border:1.5px solid var(--c-border);border-radius:20px;background:transparent;font-size:11px;font-weight:600;color:var(--c-muted);cursor:pointer;transition:all .2s;margin-left:4px}
+    .stacked-reset-btn:hover{border-color:#D4380D;color:#D4380D}
     /* [02] Stacked bars legend */
     .stacked-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
     .stacked-legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px}
@@ -185,13 +207,16 @@
     .drilldown-bar .bc-clear{margin-left:auto;font-size:12px;font-weight:600;cursor:pointer;color:#fff;background:var(--c-navy);border:none;border-radius:6px;padding:4px 12px;cursor:pointer}
 
     /* ── TABLE ───────────────────────────────────────────── */
-    .table-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .table-toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+    .table-toolbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .search-wrap{flex:1;min-width:200px;position:relative}
     .search-wrap input{width:100%;padding:10px 16px 10px 40px;border:1.5px solid var(--c-border);border-radius:var(--radius-sm);font-size:14px;background:var(--c-surface);color:var(--c-text);transition:border-color .2s}
     .search-wrap input:focus{outline:none;border-color:var(--c-blue)}
     .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--c-muted)}
     .filter-select{padding:10px 16px;border:1.5px solid var(--c-border);border-radius:var(--radius-sm);font-size:13px;background:var(--c-surface);color:var(--c-text);cursor:pointer}
     .filter-select:focus{outline:none;border-color:var(--c-blue)}
+    .filter-clear-btn{padding:9px 16px;border:1.5px solid var(--c-border);border-radius:var(--radius-sm);background:transparent;font-size:12px;font-weight:600;color:var(--c-muted);cursor:pointer;white-space:nowrap;transition:all .2s}
+    .filter-clear-btn:hover{border-color:#D4380D;color:#D4380D;background:rgba(212,56,13,.05)}
     .table-wrap{background:var(--c-surface);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1.5px solid var(--c-border);overflow:hidden}
     table{width:100%;border-collapse:collapse}
     thead tr{background:linear-gradient(135deg,var(--c-navy) 0%,var(--c-blue) 100%)}
@@ -204,6 +229,8 @@
     tbody td{padding:12px 18px;font-size:13.5px}
     td.td-num{text-align:center;font-weight:700;font-size:15px}
     td.td-bar{width:140px}
+    .ger-item{display:block;padding:1px 0}
+    .ger-item.ger-hidden{display:none}
     .bar-track{background:var(--c-bg);border-radius:20px;height:8px;overflow:hidden}
     .bar-fill{height:100%;border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1)}
     .badge-subsec{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:2px 7px;background:rgba(27,79,196,.12);color:var(--c-blue);letter-spacing:.5px}
@@ -250,8 +277,8 @@
     .header-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
     .btn-share{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
     .btn-share:hover{background:rgba(255,255,255,.25)}
-    .export-dropdown{position:relative}
-    .export-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1.5px solid var(--c-border);border-radius:14px;box-shadow:var(--shadow-lg);min-width:220px;overflow:hidden;z-index:200;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s}
+    .export-dropdown{position:relative;z-index:9999}
+    .export-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1.5px solid var(--c-border);border-radius:14px;box-shadow:var(--shadow-lg);min-width:220px;overflow:hidden;z-index:9999;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s}
     .export-menu.open{opacity:1;transform:translateY(0);pointer-events:all}
     .em-section{padding:6px;display:flex;flex-direction:column;gap:1px}
     .em-section-title{font-size:10px;font-weight:700;color:var(--c-muted);text-transform:uppercase;letter-spacing:1px;padding:8px 12px 4px}
@@ -345,11 +372,13 @@
     .cfb-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--c-muted)}
     .cfb-select{padding:8px 12px;border:1.5px solid var(--c-border);border-radius:8px;font-size:12px;color:var(--c-text);background:var(--c-bg);transition:border-color .15s;font-family:inherit;cursor:pointer;appearance:auto}
     .cfb-select:focus{outline:none;border-color:var(--c-blue)}
-    .cfb-summary{flex:none;display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--c-bg);border-radius:10px;border:1.5px solid var(--c-border);min-width:200px}
-    .cfb-pct{font-size:28px;font-weight:900;color:var(--c-navy);line-height:1}
-    .cfb-detail{display:flex;flex-direction:column;gap:2px}
-    .cfb-detail-val{font-size:13px;font-weight:700;color:var(--c-text)}
-    .cfb-detail-label{font-size:10px;color:var(--c-muted);font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cfb-summary{flex:none;display:flex;align-items:center;gap:14px;padding:14px 20px;background:linear-gradient(135deg,var(--c-navy) 0%,#1B4FC4 100%);border-radius:12px;border:none;min-width:210px;box-shadow:0 4px 14px rgba(12,38,106,.25);position:relative;overflow:hidden}
+    .cfb-summary::before{content:'';position:absolute;top:-18px;right:-18px;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.07)}
+    .cfb-summary::after{content:'';position:absolute;bottom:-12px;left:-12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.05)}
+    .cfb-pct{font-size:30px;font-weight:900;color:var(--c-gold);line-height:1;letter-spacing:-1px;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+    .cfb-detail{display:flex;flex-direction:column;gap:3px;position:relative}
+    .cfb-detail-val{font-size:13px;font-weight:700;color:#fff}
+    .cfb-detail-label{font-size:10px;color:rgba(255,255,255,.65);font-weight:600;text-transform:uppercase;letter-spacing:.6px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .cfb-reset{align-self:flex-end;padding:8px 16px;border-radius:8px;border:1.5px solid var(--c-border);background:var(--c-bg);color:var(--c-muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
     .cfb-reset:hover{border-color:var(--c-blue);color:var(--c-blue);background:var(--c-surface)}
 
@@ -488,6 +517,8 @@
       </select>
     </div>
     <div class="cfb-summary" id="cfb-summary">
+      <div style="font-size:22px;opacity:.8;flex-shrink:0">📊</div>
+      <div style="width:1px;height:36px;background:rgba(255,255,255,.2);flex-shrink:0"></div>
       <div class="cfb-pct" id="cfb-pct">100%</div>
       <div class="cfb-detail">
         <div class="cfb-detail-val" id="cfb-count">668 servidores</div>
@@ -532,15 +563,37 @@
   <div id="panel-treemap" class="viz-panel active">
     <div class="chart-card">
       <div class="chart-card-title"><span class="dot"></span> Treemap Hierárquico — Subsecretaria → Superintendência</div>
+      <div class="stacked-toolbar" style="margin-bottom:14px">
+        <div class="stacked-toolbar-row">
+          <span class="stacked-toolbar-label">Filtrar:</span>
+          <div id="tm-chips" class="stacked-chips"></div>
+          <button class="stacked-reset-btn" onclick="resetTMFilter()">Limpar</button>
+        </div>
+      </div>
       <canvas id="treemapCanvas"></canvas>
+      <div class="tm-legend" id="tm-legend"></div>
     </div>
   </div>
 
   <!-- [02] Barras Empilhadas -->
   <div id="panel-stacked" class="viz-panel">
     <div class="chart-card">
-      <div class="chart-card-title"><span class="dot"></span> Composição de Pessoal por Subsecretaria (Superintendências empilhadas)</div>
-      <canvas id="stackedChart" height="220"></canvas>
+      <div class="chart-card-title"><span class="dot"></span> Composição de Pessoal por Subsecretaria</div>
+      <div class="stacked-toolbar">
+        <div class="stacked-toolbar-row">
+          <span class="stacked-toolbar-label">Modo:</span>
+          <div class="smode-group">
+            <button id="smode-stacked" class="smode-btn active" onclick="setStackedMode('stacked',this)">&#9646;&#9646; Empilhado</button>
+            <button id="smode-grouped" class="smode-btn"        onclick="setStackedMode('grouped',this)">&#9646; Agrupado</button>
+          </div>
+        </div>
+        <div class="stacked-toolbar-row">
+          <span class="stacked-toolbar-label">Filtrar:</span>
+          <div id="stacked-chips" class="stacked-chips"></div>
+          <button class="stacked-reset-btn" onclick="resetStackedFilter()">Limpar</button>
+        </div>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="stackedChart"></canvas></div>
       <div class="stacked-legend" id="stacked-legend"></div>
     </div>
   </div>
@@ -594,13 +647,24 @@
   </div>
 
   <div class="table-toolbar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="search-input" placeholder="Buscar setor, superintendência ou gerência…" oninput="filterTable()"/>
+    <div class="table-toolbar-row">
+      <div class="search-wrap" style="flex:1">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Buscar setor, superintendência ou gerência…" oninput="filterTable()"/>
+      </div>
+      <button class="filter-clear-btn" onclick="clearFilters()" title="Limpar filtros">✕ Limpar</button>
     </div>
-    <select class="filter-select" id="filter-select" onchange="filterTable()">
-      <option value="">Todas as Subsecretarias</option>
-    </select>
+    <div class="table-toolbar-row">
+      <select class="filter-select" id="filter-select" onchange="onSubsecChange()">
+        <option value="">Subsecretaria</option>
+      </select>
+      <select class="filter-select" id="filter-sup" onchange="onSupChange()">
+        <option value="">Superintendência / Assessoria</option>
+      </select>
+      <select class="filter-select" id="filter-ger" onchange="filterTable()">
+        <option value="">Gerência / CEAC</option>
+      </select>
+    </div>
   </div>
   <div class="table-wrap">
     <table id="main-table">
@@ -719,12 +783,16 @@ const subsecretarias = [
 /* ================================================================
    STATE
 ================================================================ */
-let activeDrilldown = null; // sigla or null
-let rankingSort     = 'total';
-let barChartRef     = null;
-let pieChartRef     = null;
-let stackedChartRef = null;
-let treemapRects    = [];
+let activeDrilldown  = null; // sigla or null
+let rankingSort      = 'total';
+let barChartRef      = null;
+let pieChartRef      = null;
+let stackedChartRef  = null;
+let treemapRects     = [];
+let tmActiveSet      = new Set();  // siglas visíveis no treemap (empty = todas)
+let tmHovered        = null;       // label da célula sob o cursor
+let stackedMode      = 'stacked';            // 'stacked' | 'grouped'
+let stackedActiveSet = new Set();            // siglas visíveis (empty = todas)
 
 /* ================================================================
    INIT
@@ -802,6 +870,8 @@ function toggleCard(drawerId, btnId) {
   const btn    = document.getElementById(btnId);
   drawer.classList.toggle('open');
   btn.classList.toggle('open');
+  const card = btn.closest('.kpi-card');
+  if (card) card.classList.toggle('kpi-open');
 }
 
 /* ── Counter Animation ──────────────────────────────────────── */
@@ -929,6 +999,12 @@ function clearDrilldown() {
   document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('active-filter'));
   document.getElementById('filter-select').value = '';
   document.getElementById('search-input').value = '';
+  // restaurar todas as fatias do gráfico de pizza
+  if (pieChartRef) {
+    const meta = pieChartRef.getDatasetMeta(0);
+    meta.data.forEach(d => { d.hidden = false; });
+    pieChartRef.update();
+  }
   buildBarChart(null);
   filterTable();
   updateURL();
@@ -968,36 +1044,101 @@ function buildBarChart(filterSigla) {
 /* ================================================================
    01 — TREEMAP (custom canvas)
 ================================================================ */
+function _tmItems() {
+  const items = [];
+  subsecretarias.forEach(s => {
+    if (tmActiveSet.size && !tmActiveSet.has(s.sigla)) return;
+    s.superintendencias.forEach(sup =>
+      items.push({ label: sup.nome.split('–')[0].trim(), sigla: s.sigla, cor: s.cor,
+                   value: sup.total, pct: ((sup.total/GERAL_TOTAL)*100).toFixed(1),
+                   fullName: sup.nome })
+    );
+  });
+  return items.sort((a,b) => b.value - a.value);
+}
+
+function redrawTM() {
+  const canvas = document.getElementById('treemapCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  treemapRects = [];
+  const items = _tmItems();
+  if (items.length) layoutTreemap(ctx, items, 2, 2, canvas.width-4, canvas.height-4);
+}
+
+function buildTMChips() {
+  const wrap = document.getElementById('tm-chips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  subsecretarias.forEach(s => {
+    const on = tmActiveSet.size === 0 || tmActiveSet.has(s.sigla);
+    const chip = document.createElement('button');
+    chip.className = 'stacked-chip' + (on ? ' active' : '');
+    chip.style.background = on ? s.cor : '';
+    chip.innerHTML = `<span class="stacked-chip-dot" style="background:${on?'rgba(255,255,255,.7)':s.cor}"></span>${s.sigla}`;
+    chip.onclick = () => {
+      if (tmActiveSet.size === 0) subsecretarias.forEach(x => { if (x.sigla !== s.sigla) tmActiveSet.add(x.sigla); });
+      else if (tmActiveSet.has(s.sigla)) tmActiveSet.delete(s.sigla);
+      else tmActiveSet.add(s.sigla);
+      if (tmActiveSet.size === subsecretarias.length) tmActiveSet.clear();
+      buildTMChips(); buildTMLegend(); redrawTM();
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+function buildTMLegend() {
+  const wrap = document.getElementById('tm-legend');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  subsecretarias.forEach(s => {
+    const dim = tmActiveSet.size > 0 && !tmActiveSet.has(s.sigla);
+    const pct = ((s.total/GERAL_TOTAL)*100).toFixed(1);
+    const el = document.createElement('div');
+    el.className = 'tm-legend-item' + (dim ? ' tm-dim' : '');
+    el.innerHTML = `<div class="tm-legend-dot" style="background:${s.cor}"></div>
+      <span>${s.sigla} — ${s.nome.replace('Subsecretaria','Subsec.').replace('Subsec. de Governança e Transformação Digital','SGTD')}</span>
+      <span class="tm-legend-pct">${s.total} serv. · ${pct}%</span>`;
+    el.onclick = () => {
+      if (tmActiveSet.size === 0) subsecretarias.forEach(x => { if (x.sigla !== s.sigla) tmActiveSet.add(x.sigla); });
+      else if (tmActiveSet.has(s.sigla)) tmActiveSet.delete(s.sigla);
+      else tmActiveSet.add(s.sigla);
+      if (tmActiveSet.size === subsecretarias.length) tmActiveSet.clear();
+      buildTMChips(); buildTMLegend(); redrawTM();
+    };
+    wrap.appendChild(el);
+  });
+}
+
+function resetTMFilter() {
+  tmActiveSet.clear();
+  buildTMChips(); buildTMLegend(); redrawTM();
+}
+
 function buildTreemap() {
   const canvas = document.getElementById('treemapCanvas');
   const card   = canvas.parentElement;
   const W = card.clientWidth - 56;
   const H = 420;
-  canvas.width  = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  treemapRects = [];
+  canvas.width = W; canvas.height = H;
 
-  const items = [];
-  subsecretarias.forEach(s =>
-    s.superintendencias.forEach(sup =>
-      items.push({ label: sup.nome.split('–')[0].trim(), sigla: s.sigla, cor: s.cor,
-                   value: sup.total, pct: ((sup.total/GERAL_TOTAL)*100).toFixed(1),
-                   fullName: sup.nome })
-    )
-  );
-  items.sort((a,b) => b.value - a.value);
+  redrawTM();
+  buildTMChips();
+  buildTMLegend();
 
-  layoutTreemap(ctx, items, 2, 2, W-4, H-4);
-
-  // Hover
   const tip = document.getElementById('treemap-tip');
   canvas.addEventListener('mousemove', e => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
     const hit = treemapRects.find(r => mx>=r.x && mx<=r.x+r.w && my>=r.y && my<=r.y+r.h);
+    const newHov = hit ? hit.label : null;
+    if (newHov !== tmHovered) {
+      tmHovered = newHov;
+      redrawTM();
+    }
     if (hit) {
-      document.getElementById('tt-name').textContent = hit.label;
+      document.getElementById('tt-name').textContent = hit.fullName || hit.label;
       document.getElementById('tt-sub').textContent  = hit.sigla;
       document.getElementById('tt-val').textContent  = `${hit.value} servidores (${hit.pct}%)`;
       tip.style.left = (e.clientX+14)+'px';
@@ -1007,12 +1148,14 @@ function buildTreemap() {
       tip.classList.remove('show');
     }
   });
-  canvas.addEventListener('mouseleave', () => tip.classList.remove('show'));
+  canvas.addEventListener('mouseleave', () => {
+    tip.classList.remove('show');
+    if (tmHovered) { tmHovered = null; redrawTM(); }
+  });
   window.addEventListener('resize', () => {
     const nW = card.clientWidth - 56;
     canvas.width = nW; canvas.height = H;
-    treemapRects = [];
-    layoutTreemap(canvas.getContext('2d'), items, 2, 2, nW-4, H-4);
+    redrawTM();
   });
 }
 
@@ -1038,87 +1181,268 @@ function layoutTreemap(ctx, items, x, y, w, h) {
 }
 
 function drawTMRect(ctx, item, x, y, w, h) {
-  const pad = 2;
+  const pad = 3, r = 7;
+  const rx = x+pad, ry = y+pad, rw = w-pad*2, rh = h-pad*2;
+  const isHov = tmHovered === item.label;
+  const dimmed = tmHovered && !isHov;
+
+  ctx.save();
+  ctx.globalAlpha = dimmed ? 0.28 : 1;
+
+  // Fill
   ctx.fillStyle = item.cor;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x+pad, y+pad, w-pad*2, h-pad*2, 5);
-  else ctx.rect(x+pad, y+pad, w-pad*2, h-pad*2);
+  if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r);
+  else ctx.rect(rx, ry, rw, rh);
   ctx.fill();
-  treemapRects.push({ x:x+pad, y:y+pad, w:w-pad*2, h:h-pad*2,
-    label:item.label, sigla:item.sigla, value:item.value, pct:item.pct });
-  if (w > 50 && h > 36) {
-    ctx.save();
+
+  // Bottom gradient
+  if (rh > 48) {
+    const g = ctx.createLinearGradient(rx, ry, rx, ry+rh);
+    g.addColorStop(0.4, 'rgba(0,0,0,0)');
+    g.addColorStop(1,   'rgba(0,0,0,0.42)');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x+pad, y+pad, w-pad*2, h-pad*2, 5);
-    else ctx.rect(x+pad, y+pad, w-pad*2, h-pad*2);
-    ctx.clip();
-    const fs = Math.min(12, Math.max(8, w/12));
-    ctx.font = `600 ${fs}px 'Segoe UI',Arial`;
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.textAlign  = 'center';
-    ctx.textBaseline = 'middle';
-    const cx = x+w/2, cy = y+h/2;
-    const maxW = w-pad*2-6;
-    let lbl = item.label;
-    while (lbl.length>3 && ctx.measureText(lbl+'…').width > maxW) lbl = lbl.slice(0,-1);
-    if (lbl !== item.label) lbl += '…';
-    ctx.fillText(lbl, cx, cy-(h>60?9:0));
-    if (h > 60) {
-      ctx.font = `800 ${Math.min(18, w/6)}px 'Segoe UI',Arial`;
-      ctx.fillStyle='rgba(255,255,255,.9)';
-      ctx.fillText(item.value, cx, cy+10);
-    }
-    ctx.restore();
+    if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r);
+    else ctx.rect(rx, ry, rw, rh);
+    ctx.fill();
   }
+
+  // Hover border glow
+  if (isHov) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r);
+    else ctx.rect(rx, ry, rw, rh);
+    ctx.stroke();
+  }
+
+  // Clip text
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r);
+  else ctx.rect(rx, ry, rw, rh);
+  ctx.clip();
+
+  treemapRects.push({ x:rx, y:ry, w:rw, h:rh,
+    label:item.label, sigla:item.sigla, value:item.value, pct:item.pct, fullName:item.fullName||item.label });
+
+  if (rw > 38 && rh > 28) {
+    const cx = rx + rw/2, cy = ry + rh/2;
+    const maxTxtW = rw - 12;
+
+    // Subsec badge (top-left)
+    if (rw > 64 && rh > 52) {
+      ctx.font = `700 9px 'Segoe UI',Arial`;
+      const bTxt = item.sigla;
+      const bW = ctx.measureText(bTxt).width + 8;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(rx+6, ry+6, bW, 15, 4);
+      else ctx.rect(rx+6, ry+6, bW, 15);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bTxt, rx+10, ry+14);
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    if (rh > 70) {
+      // Label
+      const fs = Math.min(11, Math.max(9, rw/11));
+      ctx.font = `600 ${fs}px 'Segoe UI',Arial`;
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      let lbl = item.label;
+      while (lbl.length > 3 && ctx.measureText(lbl+'…').width > maxTxtW) lbl = lbl.slice(0,-1);
+      if (lbl !== item.label) lbl += '…';
+      ctx.fillText(lbl, cx, cy - 16);
+      // Value
+      ctx.font = `900 ${Math.min(24, Math.max(13, rw/5))}px 'Segoe UI',Arial`;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(item.value, cx, cy + 2);
+      // Pct
+      ctx.font = `600 10px 'Segoe UI',Arial`;
+      ctx.fillStyle = 'rgba(255,255,255,.72)';
+      ctx.fillText(item.pct + '%', cx, cy + 20);
+    } else if (rh > 44) {
+      const fs = Math.min(10, Math.max(8, rw/11));
+      ctx.font = `600 ${fs}px 'Segoe UI',Arial`;
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      let lbl = item.label;
+      while (lbl.length > 3 && ctx.measureText(lbl+'…').width > maxTxtW) lbl = lbl.slice(0,-1);
+      if (lbl !== item.label) lbl += '…';
+      ctx.fillText(lbl, cx, cy - 7);
+      ctx.font = `800 ${Math.min(16, rw/5)}px 'Segoe UI',Arial`;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(item.value, cx, cy + 8);
+    } else {
+      ctx.font = `700 ${Math.min(10, rw/4)}px 'Segoe UI',Arial`;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(item.value, cx, cy);
+    }
+  }
+  ctx.restore();
 }
 
 /* ================================================================
    02 — BARRAS EMPILHADAS
 ================================================================ */
+/* helpers — stacked chart filters */
+function buildStackedChips() {
+  const wrap = document.getElementById('stacked-chips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  subsecretarias.forEach(s => {
+    const isActive = stackedActiveSet.size === 0 || stackedActiveSet.has(s.sigla);
+    const chip = document.createElement('button');
+    chip.className = 'stacked-chip' + (isActive ? ' active' : '');
+    chip.style.background = isActive ? s.cor : '';
+    chip.innerHTML = `<span class="stacked-chip-dot" style="background:${isActive?'rgba(255,255,255,.7)':s.cor}"></span>${s.sigla}`;
+    chip.onclick = () => toggleStackedSub(s.sigla);
+    wrap.appendChild(chip);
+  });
+}
+
+function toggleStackedSub(sigla) {
+  if (stackedActiveSet.size === 0) {
+    // Todos visíveis → clicar desativa só este (mantém todos os outros)
+    subsecretarias.forEach(s => { if (s.sigla !== sigla) stackedActiveSet.add(s.sigla); });
+  } else {
+    // Já há filtro ativo → alterna o clicado
+    if (stackedActiveSet.has(sigla)) stackedActiveSet.delete(sigla);
+    else                             stackedActiveSet.add(sigla);
+    // Se todos estão de volta → reset para "todos visíveis"
+    if (stackedActiveSet.size === subsecretarias.length) stackedActiveSet.clear();
+  }
+  buildStackedChips();
+  buildStackedChart();
+}
+
+function resetStackedFilter() {
+  stackedActiveSet.clear();
+  buildStackedChips();
+  buildStackedChart();
+}
+
+function setStackedMode(mode, btn) {
+  stackedMode = mode;
+  document.querySelectorAll('.smode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildStackedChart();
+}
+
 function buildStackedChart() {
   const ctx = document.getElementById('stackedChart').getContext('2d');
   if (stackedChartRef) { stackedChartRef.destroy(); stackedChartRef = null; }
-  const maxLen = Math.max(...subsecretarias.map(s => s.superintendencias.length));
 
-  // Build palette: shades for each position
-  const ALPHA = ['FF','DD','BB','99','77'];
+  // Filter subsecretarias
+  const vis = stackedActiveSet.size === 0
+    ? subsecretarias
+    : subsecretarias.filter(s => stackedActiveSet.has(s.sigla));
+
+  const isStacked = stackedMode === 'stacked';
+  const maxLen = Math.max(...vis.map(s => s.superintendencias.length));
+  const ALPHA = ['FF','E0','C0','A0','80'];
+
   const datasets = [];
-  for (let i=0; i<maxLen; i++) {
+  for (let i = 0; i < maxLen; i++) {
+    const isTop = i === maxLen - 1;
     datasets.push({
       label: `Nível ${i+1}`,
-      data:  subsecretarias.map(s => s.superintendencias[i]?.total ?? 0),
-      backgroundColor: subsecretarias.map(s => s.cor + (ALPHA[i] || '55')),
+      data:  vis.map(s => s.superintendencias[i]?.total ?? 0),
+      backgroundColor: vis.map(s => s.cor + (ALPHA[i] || '60')),
       borderWidth: 0,
-      borderRadius: i===maxLen-1 ? { topLeft:6, topRight:6 } : 0,
+      borderRadius: isTop ? { topLeft:6, topRight:6 } : 0,
       borderSkipped: false,
     });
   }
 
+  // Total label dataset (invisible bars just for datalabels)
+  const totals = vis.map(s => s.total);
+
   stackedChartRef = new Chart(ctx, {
-    type:'bar', data:{ labels: subsecretarias.map(s => s.sigla), datasets },
-    options:{ responsive:true,
-      plugins:{ legend:{display:false},
-        tooltip:{ callbacks:{ label: ctx => {
-          const s = subsecretarias[ctx.dataIndex];
-          const sup = s.superintendencias[ctx.datasetIndex];
-          if (!sup || sup.total===0) return null;
-          return ` ${sup.nome.split('–')[0].trim()}: ${sup.total} serv.`;
-        }}}},
-      scales:{
-        x:{ stacked:true, grid:{display:false}, ticks:{color:'#0F172A',font:{weight:'700'}} },
-        y:{ stacked:true, grid:{color:'rgba(0,0,0,.05)'}, ticks:{color:'#557092',font:{size:11}} }},
-      animation:{duration:900}}
+    type: 'bar',
+    data: { labels: vis.map(s => s.sigla), datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,.92)',
+          titleColor: '#fff',
+          bodyColor: '#CBD5E1',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            title: items => {
+              const s = vis[items[0].dataIndex];
+              return `${s.sigla} — ${s.nome.replace('Subsecretaria','Subsec.')} · ${s.total} serv.`;
+            },
+            label: item => {
+              const s = vis[item.dataIndex];
+              const sup = s.superintendencias[item.datasetIndex];
+              if (!sup || sup.total === 0) return null;
+              const pct = ((sup.total / s.total) * 100).toFixed(0);
+              return `  ${sup.nome.split('–')[0].trim()}: ${sup.total} (${pct}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked: isStacked,
+          grid: { display: false },
+          ticks: { color: '#0F172A', font: { weight: '700', size: 12 } }
+        },
+        y: {
+          stacked: isStacked,
+          grid: { color: 'rgba(0,0,0,.05)' },
+          ticks: { color: '#557092', font: { size: 11 } },
+          border: { dash: [4,4] }
+        }
+      },
+      animation: { duration: 600 }
+    }
   });
+
+  // Render total labels above bars manually after animation
+  stackedChartRef.options.animation = {
+    duration: 600,
+    onComplete: () => {
+      const chart = stackedChartRef;
+      if (!chart) return;
+      const c2d = chart.ctx;
+      c2d.save();
+      c2d.font = 'bold 11px Segoe UI, Arial';
+      c2d.fillStyle = '#0F172A';
+      c2d.textAlign = 'center';
+      vis.forEach((s, di) => {
+        const meta = chart.getDatasetMeta(datasets.length - 1);
+        const bar = meta.data[di];
+        if (!bar) return;
+        const x = bar.x;
+        const y = chart.scales.y.getPixelForValue(s.total) - 6;
+        c2d.fillText(s.total, x, y);
+      });
+      c2d.restore();
+    }
+  };
+  stackedChartRef.update();
 
   // Legend per subsecretaria
   const legend = document.getElementById('stacked-legend');
   legend.innerHTML = '';
-  subsecretarias.forEach(s => {
+  vis.forEach(s => {
     legend.innerHTML += `<div class="stacked-legend-item">
       <div class="stacked-legend-dot" style="background:${s.cor}"></div>
-      <span>${s.sigla} — ${s.nome.replace('Subsecretaria','Subsec.').replace('Subsec. de Governança e Transformação Digital','SGTD')}: ${s.total}</span>
+      <span>${s.sigla} — ${s.nome.replace('Subsecretaria','Subsec.').replace('Subsec. de Governança e Transformação Digital','SGTD')}: <strong>${s.total}</strong> serv. (${((s.total/GERAL_TOTAL)*100).toFixed(1)}%)</span>
     </div>`;
   });
+
+  buildStackedChips();
 }
 
 /* ================================================================
@@ -1236,7 +1560,9 @@ function buildTable() {
           <span style="font-size:12px;color:#557092;">${s.nome}</span></td>
         <td style="font-weight:600;">${sup.nome}</td>
         <td style="font-size:12px;color:#557092;max-width:300px;">
-          ${sup.gerencias.length ? sup.gerencias.join('<br>') : '<em>—</em>'}
+          ${sup.gerencias.length
+            ? sup.gerencias.map(g => `<span class="ger-item" data-ger="${_gerLabel(g).toLowerCase()}">${g}</span>`).join('')
+            : '<em>—</em>'}
         </td>
         <td class="td-num" style="color:${s.cor};">${sup.total}</td>
         <td class="td-bar">
@@ -1251,16 +1577,34 @@ function buildTable() {
   tbody.innerHTML = html;
 }
 
+/* helpers */
+function _supLabel(nome) {
+  const p = nome.split('–');
+  return p[0].trim() + (p.length > 1 ? ' – ' + p.slice(1).join('–').trim() : '');
+}
+function _gerLabel(g) { return g.split(':')[0].trim(); }
+
 /* [12] Filter with animation */
 function filterTable() {
-  const q = document.getElementById('search-input').value.toLowerCase();
-  const f = document.getElementById('filter-select').value;
+  const q    = document.getElementById('search-input').value.toLowerCase();
+  const f    = document.getElementById('filter-select').value;
+  const fSup = document.getElementById('filter-sup').value.toLowerCase();
+  const fGer = document.getElementById('filter-ger').value.toLowerCase();
   let visible = 0;
   document.querySelectorAll('#table-body tr').forEach(tr => {
-    const matchSubsec = !f || tr.dataset.subsec === f;
-    const matchQ = !q || tr.dataset.sup.includes(q) || tr.dataset.ger.includes(q)
-                      || tr.dataset.subsec.toLowerCase().includes(q);
-    const show = matchSubsec && matchQ;
+    const matchSubsec = !f    || tr.dataset.subsec === f;
+    const matchSup    = !fSup || tr.dataset.sup === fSup;
+    const matchGer    = !fGer || tr.dataset.ger.includes(fGer);
+    const matchQ      = !q    || tr.dataset.sup.includes(q) || tr.dataset.ger.includes(q)
+                               || tr.dataset.subsec.toLowerCase().includes(q);
+    const show = matchSubsec && matchSup && matchGer && matchQ;
+
+    // mostrar/ocultar spans individuais de gerência
+    tr.querySelectorAll('.ger-item').forEach(span => {
+      if (!fGer || span.dataset.ger === fGer) span.classList.remove('ger-hidden');
+      else                                     span.classList.add('ger-hidden');
+    });
+
     if (show) {
       visible++;
       if (tr.style.display === 'none') {
@@ -1282,21 +1626,80 @@ function filterTable() {
   updateURL();
 }
 
+/* Cascata: Subsecretaria → atualiza Sup → limpa Ger */
+function onSubsecChange() {
+  const sigla  = document.getElementById('filter-select').value;
+  const supSel = document.getElementById('filter-sup');
+  supSel.innerHTML = '<option value="">Superintendência / Assessoria</option>';
+  const subs = sigla ? subsecretarias.filter(s => s.sigla === sigla) : subsecretarias;
+  subs.forEach(s => s.superintendencias.forEach(sup => {
+    const o = document.createElement('option');
+    o.value = sup.nome.toLowerCase();
+    o.textContent = _supLabel(sup.nome);
+    supSel.appendChild(o);
+  }));
+  // reset gerência
+  document.getElementById('filter-ger').innerHTML = '<option value="">Gerência / CEAC</option>';
+  filterTable();
+}
+
+/* Cascata: Superintendência → atualiza Ger */
+function onSupChange() {
+  const supVal = document.getElementById('filter-sup').value;
+  const subsecVal = document.getElementById('filter-select').value;
+  const gerSel = document.getElementById('filter-ger');
+  gerSel.innerHTML = '<option value="">Gerência / CEAC</option>';
+  if (supVal) {
+    const subs = subsecVal ? subsecretarias.filter(s => s.sigla === subsecVal) : subsecretarias;
+    subs.forEach(s => s.superintendencias.forEach(sup => {
+      if (sup.nome.toLowerCase() === supVal) {
+        sup.gerencias.forEach(g => {
+          const o = document.createElement('option');
+          o.value = _gerLabel(g).toLowerCase();
+          o.textContent = _gerLabel(g);
+          gerSel.appendChild(o);
+        });
+      }
+    }));
+  }
+  filterTable();
+}
+
 function clearFilters() {
   document.getElementById('search-input').value = '';
   document.getElementById('filter-select').value = '';
+  document.getElementById('filter-ger').innerHTML = '<option value="">Gerência / CEAC</option>';
+  // repopulate sup
+  const supSel = document.getElementById('filter-sup');
+  supSel.innerHTML = '<option value="">Superintendência / Assessoria</option>';
+  subsecretarias.forEach(s => s.superintendencias.forEach(sup => {
+    const o = document.createElement('option');
+    o.value = sup.nome.toLowerCase();
+    o.textContent = _supLabel(sup.nome);
+    supSel.appendChild(o);
+  }));
   filterTable();
 }
 
 /* ── Filter Select ─────────────────────────────────────────── */
 function buildFilterSelect() {
   const sel = document.getElementById('filter-select');
-  sel.innerHTML = '<option value="">Todas as Subsecretarias</option>';
+  sel.innerHTML = '<option value="">Subsecretaria</option>';
   subsecretarias.forEach(s => {
     const o = document.createElement('option');
     o.value = s.sigla; o.textContent = `${s.sigla} — ${s.nome}`;
     sel.appendChild(o);
   });
+  const supSel = document.getElementById('filter-sup');
+  supSel.innerHTML = '<option value="">Superintendência / Assessoria</option>';
+  subsecretarias.forEach(s => s.superintendencias.forEach(sup => {
+    const o = document.createElement('option');
+    o.value = sup.nome.toLowerCase();
+    o.textContent = _supLabel(sup.nome);
+    supSel.appendChild(o);
+  }));
+  // gerência começa vazia — só popula após selecionar uma sup
+  document.getElementById('filter-ger').innerHTML = '<option value="">Gerência / CEAC</option>';
 }
 
 /* ================================================================
