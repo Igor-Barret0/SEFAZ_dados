@@ -1,0 +1,169 @@
+// ============================================================
+//  MEDIDAS DAX — SEFAZ Quadro de Pessoal
+//  Tabela base: Dados_Flat
+//  Cole cada medida em: Power BI → Modelagem → Nova Medida
+// ============================================================
+
+
+// ── TOTAIS ───────────────────────────────────────────────────
+
+Total Servidores =
+SUM ( Dados_Flat[Servidores] )
+
+
+Total Servidores Selecionados =
+CALCULATE ( SUM ( Dados_Flat[Servidores] ) )
+
+
+Total Geral (fixo) =
+CALCULATE (
+    SUM ( Dados_Flat[Servidores] ),
+    ALL ( Dados_Flat )
+)
+
+
+// ── PERCENTUAIS ──────────────────────────────────────────────
+
+% do Total Geral =
+DIVIDE (
+    [Total Servidores Selecionados],
+    [Total Geral (fixo)],
+    0
+)
+
+
+% da Subsecretaria =
+DIVIDE (
+    SUM ( Dados_Flat[Servidores] ),
+    CALCULATE (
+        SUM ( Dados_Flat[Servidores] ),
+        ALLEXCEPT ( Dados_Flat, Dados_Flat[Sigla_Sub] )
+    ),
+    0
+)
+
+
+% da Superintendência =
+DIVIDE (
+    SUM ( Dados_Flat[Servidores] ),
+    CALCULATE (
+        SUM ( Dados_Flat[Servidores] ),
+        ALLEXCEPT ( Dados_Flat, Dados_Flat[Sigla_Sup] )
+    ),
+    0
+)
+
+
+// ── RANKINGS ─────────────────────────────────────────────────
+
+Ranking Subsecretaria =
+RANKX (
+    ALL ( Dados_Flat[Subsecretaria] ),
+    CALCULATE ( SUM ( Dados_Flat[Servidores] ) ),
+    ,
+    DESC,
+    DENSE
+)
+
+
+Ranking Superintendência =
+RANKX (
+    ALL ( Dados_Flat[Superintendência] ),
+    CALCULATE ( SUM ( Dados_Flat[Servidores] ) ),
+    ,
+    DESC,
+    DENSE
+)
+
+
+Ranking Gerência =
+RANKX (
+    ALL ( Dados_Flat[Gerência] ),
+    CALCULATE ( SUM ( Dados_Flat[Servidores] ) ),
+    ,
+    DESC,
+    DENSE
+)
+
+
+// ── COMPARATIVOS ─────────────────────────────────────────────
+
+Maior Superintendência (nome) =
+CALCULATE (
+    FIRSTNONBLANK ( Dados_Flat[Superintendência], 1 ),
+    TOPN (
+        1,
+        ALL ( Dados_Flat[Superintendência] ),
+        CALCULATE ( SUM ( Dados_Flat[Servidores] ) ),
+        DESC
+    )
+)
+
+
+Maior Superintendência (qtd) =
+CALCULATE (
+    SUM ( Dados_Flat[Servidores] ),
+    TOPN (
+        1,
+        ALL ( Dados_Flat[Superintendência] ),
+        CALCULATE ( SUM ( Dados_Flat[Servidores] ) ),
+        DESC
+    )
+)
+
+
+Média por Superintendência =
+AVERAGEX (
+    VALUES ( Dados_Flat[Superintendência] ),
+    CALCULATE ( SUM ( Dados_Flat[Servidores] ) )
+)
+
+
+Nº de Gerências =
+DISTINCTCOUNT ( Dados_Flat[Gerência] )
+
+
+Nº de Superintendências =
+DISTINCTCOUNT ( Dados_Flat[Superintendência] )
+
+
+// ── CARTÕES KPI (com rótulo formatado) ───────────────────────
+
+Label Total e % =
+VAR tot = [Total Servidores Selecionados]
+VAR pct = FORMAT ( [% do Total Geral], "0.0%" )
+RETURN tot & " serv. (" & pct & ")"
+
+
+// ── FILTRO DINÂMICO (uso em visuais condicionais) ─────────────
+
+Tem Seleção de Subsecretaria =
+IF ( ISFILTERED ( Dados_Flat[Subsecretaria] ), 1, 0 )
+
+
+Tem Seleção de Gerência =
+IF ( ISFILTERED ( Dados_Flat[Gerência] ), 1, 0 )
+
+
+// ============================================================
+//  COMO USAR NO POWER BI
+// ============================================================
+//
+//  1. Carregue o arquivo Excel → aba "Dados_Flat" como tabela
+//  2. Vá em Modelagem → Nova Medida e cole cada bloco acima
+//  3. Sugestão de visuais:
+//
+//     Visual               | Eixo / Legenda      | Valor
+//     ---------------------|---------------------|----------------------
+//     Barras empilhadas    | Sigla_Sub           | Total Servidores
+//     Treemap              | Subsecretaria       | Total Servidores
+//     Gráfico de rosca     | Subsecretaria       | Total Servidores
+//     Tabela detalhada     | Sub / Super / Ger   | Servidores + % Total
+//     Cartão KPI           | —                   | Total Servidores
+//     Segmentação          | Subsecretaria       | —
+//     Segmentação          | Superintendência    | —
+//     Segmentação          | Gerência            | —
+//
+//  4. Conecte as segmentações entre si via "Editar Interações"
+//     para obter o drill-down cascata igual ao dashboard HTML.
+// ============================================================

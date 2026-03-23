@@ -1803,33 +1803,82 @@ function exportCSV() {
 }
 
 /* ================================================================
-   13 — EXPORTAR EXCEL (.xlsx via SheetJS)
+   13 — EXPORTAR EXCEL (.xlsx via SheetJS) — 4 abas Power BI
 ================================================================ */
 function exportExcel() {
   if (!window.XLSX) { showToast('⚠️ Biblioteca Excel não carregada'); return; }
   const wb  = XLSX.utils.book_new();
   const fmt = new Date().toLocaleDateString('pt-BR').replace(/\//g,'_');
 
-  // Aba 1 — Resumo
-  const sum = [['Subsecretaria / Gabinete','Sigla','Servidores','% do Total','Nº Superintendências']];
-  subsecretarias.forEach(s =>
-    sum.push([s.nome, s.sigla, s.total, ((s.total/GERAL_TOTAL)*100).toFixed(2)+'%', s.superintendencias.length])
-  );
-  sum.push(['TOTAL GERAL','',GERAL_TOTAL,'100%','']);
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Resumo');
+  // Helper: parse "NOME – Desc: QTD" → { nome, sigla, qtd }
+  function parseGer(g) {
+    const m = g.match(/^([^:]+):\s*(\d+)$/);
+    if (!m) return { nome: g.trim(), sigla: '', qtd: 0 };
+    const nome  = m[1].trim();
+    const sigla = nome.split(/[–\s]/)[0].trim();
+    return { nome, sigla, qtd: +m[2] };
+  }
+  function supSigla(sup) { return sup.nome.split(/[–\s]/)[0].trim(); }
 
-  // Aba 2 — Detalhamento por Superintendência
-  const det = [['Subsecretaria','Sigla','Superintendência / Assessoria','Gerências','Servidores','% Total']];
-  subsecretarias.forEach(s =>
-    s.superintendencias.forEach(sup =>
-      det.push([s.nome, s.sigla, sup.nome, sup.gerencias.join(' | '),
-                sup.total, ((sup.total/GERAL_TOTAL)*100).toFixed(2)+'%'])
-    )
-  );
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Detalhamento');
+  // ── Aba 1 — Dados Flat (uma linha por gerência; ideal para Power BI) ──────
+  const flat = [['Subsecretaria','Sigla_Sub','Superintendência','Sigla_Sup','Gerência','Sigla_Ger',
+                  'Servidores','%_da_Sub','%_do_Total']];
+  subsecretarias.forEach(s => {
+    s.superintendencias.forEach(sup => {
+      const ss = supSigla(sup);
+      if (sup.gerencias.length === 0) {
+        flat.push([s.nome, s.sigla, sup.nome, ss, '(sem gerência)', '',
+          sup.total, +((sup.total/s.total)*100).toFixed(2), +((sup.total/GERAL_TOTAL)*100).toFixed(2)]);
+      } else {
+        sup.gerencias.forEach(g => {
+          const pg = parseGer(g);
+          flat.push([s.nome, s.sigla, sup.nome, ss, pg.nome, pg.sigla,
+            pg.qtd, +((pg.qtd/s.total)*100).toFixed(2), +((pg.qtd/GERAL_TOTAL)*100).toFixed(2)]);
+        });
+      }
+    });
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(flat), 'Dados_Flat');
+
+  // ── Aba 2 — Resumo por Subsecretaria ─────────────────────────────────────
+  const sum = [['Subsecretaria','Sigla','Servidores','%_do_Total','Nº_Superintendências','Nº_Gerências']];
+  subsecretarias.forEach(s => {
+    const nGer = s.superintendencias.reduce((a, sup) => a + sup.gerencias.length, 0);
+    sum.push([s.nome, s.sigla, s.total, +((s.total/GERAL_TOTAL)*100).toFixed(2),
+      s.superintendencias.length, nGer]);
+  });
+  sum.push(['TOTAL GERAL','',GERAL_TOTAL,100,'','']);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Resumo_Subsecretaria');
+
+  // ── Aba 3 — Por Superintendência ──────────────────────────────────────────
+  const supD = [['Subsecretaria','Sigla_Sub','Superintendência','Sigla_Sup',
+                  'Servidores','%_da_Sub','%_do_Total','Nº_Gerências']];
+  subsecretarias.forEach(s => {
+    s.superintendencias.forEach(sup => {
+      supD.push([s.nome, s.sigla, sup.nome, supSigla(sup), sup.total,
+        +((sup.total/s.total)*100).toFixed(2),
+        +((sup.total/GERAL_TOTAL)*100).toFixed(2),
+        sup.gerencias.length]);
+    });
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(supD), 'Por_Superintendencia');
+
+  // ── Aba 4 — Por Gerência ──────────────────────────────────────────────────
+  const gerD = [['Subsecretaria','Sigla_Sub','Superintendência','Sigla_Sup',
+                  'Gerência','Sigla_Ger','Servidores','%_da_Super','%_do_Total']];
+  subsecretarias.forEach(s => {
+    s.superintendencias.forEach(sup => {
+      sup.gerencias.forEach(g => {
+        const pg = parseGer(g);
+        gerD.push([s.nome, s.sigla, sup.nome, supSigla(sup), pg.nome, pg.sigla,
+          pg.qtd, +((pg.qtd/sup.total)*100).toFixed(2), +((pg.qtd/GERAL_TOTAL)*100).toFixed(2)]);
+      });
+    });
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(gerD), 'Por_Gerencia');
 
   XLSX.writeFile(wb, `SEFAZ_Quadro_Pessoal_${fmt}.xlsx`);
-  showToast('✅ Excel exportado com sucesso!');
+  showToast('✅ Excel exportado com 4 abas — pronto para Power BI!');
 }
 
 /* ================================================================
